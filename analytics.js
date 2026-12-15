@@ -5,6 +5,7 @@ var IDS_PIXEL = ['986053848514471', '694075661142898']; // POSEIDON y Poseidon E
 var NUMERO_AFRODITA = '593968520688'; // a este número se le agrega la línea de referencia "Ref. XX-YYY"
 (function () {
   var W = window, D = document;
+  try { if (window.top !== window.self) return; } catch (e) { return; } // dentro de un marco de ejemplos: no medir
   function lee(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function guarda(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
