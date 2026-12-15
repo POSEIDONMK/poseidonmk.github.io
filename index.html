@@ -58,7 +58,8 @@ var actual='centro',tx=0,ty=0,x=0,y=0,hayMouse=false,t0=performance.now(),emerge
 var bloqueo=false;window.__posMira=function(cx,cy){if(cx==null){bloqueo=false;return}bloqueo=true;mueve0(cx,cy)};
 function mueve(cx,cy){if(bloqueo)return;mueve0(cx,cy)}
 function mueve0(cx,cy){var r=fig.getBoundingClientRect();var mx=r.left+r.width*0.5,my=r.top+r.height*0.22;
- tx=Math.max(-1,Math.min(1,(cx-mx)/(innerWidth*0.35)));ty=Math.max(-1,Math.min(1,(cy-my)/(innerHeight*0.35)));hayMouse=true}
+ var dx=cx-mx,dy=cy-my;var ex=dx>=0?Math.max(120,innerWidth-mx):Math.max(120,mx),ey=dy>=0?Math.max(120,innerHeight-my):Math.max(120,my);
+ tx=Math.max(-1,Math.min(1,dx/(ex*0.8)));ty=Math.max(-1,Math.min(1,dy/(ey*0.8)));hayMouse=true}
 addEventListener('mousemove',function(e){mueve(e.clientX,e.clientY)},{passive:true});
 addEventListener('touchmove',function(e){var t=e.touches[0];if(t)mueve(t.clientX,t.clientY)},{passive:true});
 function cl(v){return v<0?0:(v>1?1:v)}
