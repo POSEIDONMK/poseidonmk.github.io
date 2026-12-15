@@ -3,8 +3,8 @@
 .pos-fig{position:absolute;left:6.8%;bottom:-2%;width:92%;aspect-ratio:720/858;transform-origin:50% 80%;filter:drop-shadow(0 0 26px rgba(12,204,252,.35));
  translate:var(--px,0px) calc(var(--py,0px) + var(--sube,60%));opacity:0}
 .pos-fig.on{opacity:1}
-.pos-f{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}
-.pos-f[data-k=centro]{opacity:1;z-index:1}.pos-f[data-k=d1]{z-index:2}.pos-f[data-k=d2]{z-index:3}.pos-f[data-k=d3]{z-index:4}.pos-f[data-k=arriba],.pos-f[data-k=abajo]{z-index:5}
+.pos-f{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .16s ease-out}
+.pos-f[data-k=centro]{opacity:1;z-index:1}.pos-f[data-k=d1]{z-index:2}.pos-f[data-k=d2]{z-index:3}.pos-f[data-k=d3]{z-index:4}.pos-f[data-k=i2]{z-index:3}.pos-f[data-k=arriba],.pos-f[data-k=abajo]{z-index:5}
 #pos-logo{transition:opacity .8s}#pos-logo.off{opacity:0}
 .pos-agua{position:absolute;inset:0;pointer-events:none;z-index:2;clip-path:circle(47.5% at 50% 50%)}
 .pos-nivel{position:absolute;left:0;right:0;top:82%;bottom:0;background:linear-gradient(rgba(12,132,228,.5),rgba(6,40,96,.75) 45%,rgba(4,10,20,.9))}
@@ -37,7 +37,7 @@
 (function(){
 var fig=document.getElementById('pos-fig'),logo=document.getElementById('pos-logo'),onda=document.getElementById('pos-onda'),box=document.getElementById('pos-ventana');if(!fig)return;
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-var base='/brand/poseidon/',ks=['d1','d2','d3','arriba','abajo'],F={centro:fig.querySelector('.pos-f')};
+var base='/brand/poseidon/',ks=['d1','d2','d3','i2','arriba','abajo'],F={centro:fig.querySelector('.pos-f')};
 var listo=false,t_ini=0;
 function entra(){fig.classList.add('on');if(logo)logo.classList.add('off');listo=true;t_ini=performance.now();
  if(onda&&!reduce){onda.classList.remove('go');void onda.offsetWidth;onda.classList.add('go')}}
@@ -45,7 +45,7 @@ function carga(){ks.forEach(function(k){var i=new Image();i.className='pos-f';i.
 var c=F.centro;if(c.complete)entra();else c.addEventListener('load',entra);
 if('requestIdleCallback' in window)requestIdleCallback(carga,{timeout:2500});else setTimeout(carga,1200);
 if(reduce){fig.style.setProperty('--sube','0%');return}
-var tx=0,ty=0,x=0,y=0,hayMouse=false,t0=performance.now(),emerge=0,anterior=0;
+var actual='centro',tx=0,ty=0,x=0,y=0,hayMouse=false,t0=performance.now(),emerge=0,anterior=0;
 function mueve(cx,cy){var r=fig.getBoundingClientRect();var mx=r.left+r.width*0.5,my=r.top+r.height*0.22;
  tx=Math.max(-1,Math.min(1,(cx-mx)/(innerWidth*0.35)));ty=Math.max(-1,Math.min(1,(cy-my)/(innerHeight*0.35)));hayMouse=true}
 addEventListener('mousemove',function(e){mueve(e.clientX,e.clientY)},{passive:true});
@@ -64,12 +64,12 @@ function frame(now){
  anterior=sub;
  if(!hayMouse){var s=(now-t0)/1000;tx=Math.sin(s*0.5)*0.9;ty=Math.sin(s*0.31+1)*0.25}
  x+=(tx-x)*0.09;y+=(ty-y)*0.09;
- var p=Math.max(0,x)*3;
- if(F.d1)F.d1.style.opacity=cl(p);
- if(F.d2)F.d2.style.opacity=cl(p-1);
- if(F.d3)F.d3.style.opacity=cl(p-2);
- var vy=Math.abs(y)>0.12?cl((Math.abs(y)-0.12)/0.6):0,vk=y<0?'arriba':'abajo';
- ['arriba','abajo'].forEach(function(k){if(F[k])F[k].style.opacity=(k===vk)?vy:0});
+ var vy2=Math.abs(y);
+ var act='centro';
+ if(vy2>0.4&&vy2>Math.abs(x)*0.9)act=y<0?'arriba':'abajo';
+ else if(x<-0.35)act='i2';
+ else if(x>0.82)act='d3';else if(x>0.55)act='d2';else if(x>0.22)act='d1';
+ if(act!==actual){actual=act;Object.keys(F).forEach(function(k){if(k!=='centro')F[k].style.opacity=(k===act)?1:0})}
  fig.style.setProperty('--px',(x*-8*sub).toFixed(1)+'px');fig.style.setProperty('--py',(y*-4*sub).toFixed(1)+'px');
  fig.style.setProperty('--sube',((1-sub)*62).toFixed(1)+'%');
  requestAnimationFrame(frame)}
