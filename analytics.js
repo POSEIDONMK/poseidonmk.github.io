@@ -1,7 +1,7 @@
 // MEDICIÓN DE POSEIDÓN: Google Analytics 4 + origen de cada visita + referencia en WhatsApp + cookies (Consent Mode v2)
 var ID_ANALYTICS = 'G-CY0SKY5ZDH';
 var ID_CLARITY = 'zt6qsiipv5';
-var ID_PIXEL = '986053848514471';
+var IDS_PIXEL = ['986053848514471', '694075661142898']; // POSEIDON y Poseidon Ecuador (el CEO hace las campañas)
 var NUMERO_AFRODITA = '593968520688'; // a este número se le agrega la línea de referencia "Ref. XX-YYY"
 (function () {
   var W = window, D = document;
@@ -38,7 +38,7 @@ var NUMERO_AFRODITA = '593968520688'; // a este número se le agrega la línea d
       if (!f._fbq) f._fbq = n; n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
       t = b.createElement(e); t.async = true; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
     })(W, D, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
-    try { W.fbq('init', ID_PIXEL); W.fbq('track', 'PageView'); } catch (e) {}
+    try { IDS_PIXEL.forEach(function (id) { W.fbq('init', id); }); W.fbq('track', 'PageView'); } catch (e) {}
   }
   // Eventos de Poseidón -> eventos estándar de Meta (solo si el Pixel está cargado)
   var EV_META = { contacto_whatsapp: 'Contact', ir_a_pago: 'InitiateCheckout', ver_proforma: 'Lead' };
