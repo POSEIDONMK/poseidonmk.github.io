@@ -1,6 +1,7 @@
 // MEDICIÓN DE POSEIDÓN: Google Analytics 4 + origen de cada visita + referencia en WhatsApp + cookies (Consent Mode v2)
 var ID_ANALYTICS = 'G-CY0SKY5ZDH';
 var ID_CLARITY = 'zt6qsiipv5';
+var ID_PIXEL = '986053848514471';
 var NUMERO_AFRODITA = '593968520688'; // a este número se le agrega la línea de referencia "Ref. XX-YYY"
 (function () {
   var W = window, D = document;
@@ -28,6 +29,21 @@ var NUMERO_AFRODITA = '593968520688'; // a este número se le agrega la línea d
     try { W.clarity('consentv2', { ad_Storage: 'granted', analytics_Storage: 'granted' }); } catch (e) {}
   }
   if (previo === 'si') cargaClarity();
+
+  // ---- Pixel de Meta: solo se carga si la persona aceptó las cookies ----
+  function cargaPixel() {
+    if (W.__pixelOk) return; W.__pixelOk = true;
+    (function (f, b, e, v, n, t, s) {
+      if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+      t = b.createElement(e); t.async = true; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
+    })(W, D, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    try { W.fbq('init', ID_PIXEL); W.fbq('track', 'PageView'); } catch (e) {}
+  }
+  // Eventos de Poseidón -> eventos estándar de Meta (solo si el Pixel está cargado)
+  var EV_META = { contacto_whatsapp: 'Contact', ir_a_pago: 'InitiateCheckout', ver_proforma: 'Lead' };
+  function pixelEvento(n) { try { if (W.__pixelOk && W.fbq && EV_META[n]) W.fbq('track', EV_META[n]); } catch (e) {} }
+  if (previo === 'si') cargaPixel();
 
   // ---- Origen de la visita (UTM o referido), se guarda 30 días ----
   var FUENTES = { facebook: 'FB', fb: 'FB', meta: 'FB', instagram: 'IG', ig: 'IG', google: 'GO', bing: 'BI', tiktok: 'TT', youtube: 'YT', linkedin: 'LI', email: 'EM', correo: 'EM', whatsapp: 'WA', twitter: 'TW', x: 'TW' };
@@ -64,7 +80,7 @@ var NUMERO_AFRODITA = '593968520688'; // a este número se le agrega la línea d
   W.refPoseidon = refTexto;
 
   // ---- Eventos ----
-  function evento(n, p) { try { W.gtag('event', n, p || {}); } catch (e) {} }
+  function evento(n, p) { try { W.gtag('event', n, p || {}); } catch (e) {} pixelEvento(n); }
   var ruta = location.pathname.replace(/^\/|\/$/g, '') || 'inicio';
   if (ruta !== 'inicio' && !/^(terms|privacy|404)/.test(ruta)) evento('ver_linea', { linea: ruta });
 
@@ -99,7 +115,7 @@ var NUMERO_AFRODITA = '593968520688'; // a este número se le agrega la línea d
     guarda('poseidon-cookies', ok ? 'si' : 'no');
     W.gtag('consent', 'update', { analytics_storage: estado(ok), ad_storage: estado(ok), ad_user_data: estado(ok), ad_personalization: estado(ok) });
     evento('consent_update', { analitica: ok ? 'granted' : 'denied' });
-    if (ok) cargaClarity();
+    if (ok) { cargaClarity(); cargaPixel(); }
     var b = D.getElementById('cookie-aviso'); if (b) b.hidden = true;
   }
   function listo() {
