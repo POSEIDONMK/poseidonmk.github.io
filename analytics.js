@@ -1,5 +1,6 @@
 // MEDICIÓN DE POSEIDÓN: Google Analytics 4 + origen de cada visita + referencia en WhatsApp + cookies (Consent Mode v2)
 var ID_ANALYTICS = 'G-CY0SKY5ZDH';
+var ID_CLARITY = 'zt6qsiipv5';
 var NUMERO_AFRODITA = '593968520688'; // a este número se le agrega la línea de referencia "Ref. XX-YYY"
 (function () {
   var W = window, D = document;
@@ -15,6 +16,18 @@ var NUMERO_AFRODITA = '593968520688'; // a este número se le agrega la línea d
   W.gtag('js', new Date());
   W.gtag('config', ID_ANALYTICS, { send_page_view: true });
   var s = D.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID_ANALYTICS; D.head.appendChild(s);
+
+  // ---- Microsoft Clarity (grabaciones y mapas de calor): solo se carga si la persona aceptó las cookies ----
+  function cargaClarity() {
+    if (W.__clarityOk) return; W.__clarityOk = true;
+    (function (c, l, a, r, i, t, y) {
+      c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+      t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
+      y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+    })(W, D, 'clarity', 'script', ID_CLARITY);
+    try { W.clarity('consentv2', { ad_Storage: 'granted', analytics_Storage: 'granted' }); } catch (e) {}
+  }
+  if (previo === 'si') cargaClarity();
 
   // ---- Origen de la visita (UTM o referido), se guarda 30 días ----
   var FUENTES = { facebook: 'FB', fb: 'FB', meta: 'FB', instagram: 'IG', ig: 'IG', google: 'GO', bing: 'BI', tiktok: 'TT', youtube: 'YT', linkedin: 'LI', email: 'EM', correo: 'EM', whatsapp: 'WA', twitter: 'TW', x: 'TW' };
@@ -86,6 +99,7 @@ var NUMERO_AFRODITA = '593968520688'; // a este número se le agrega la línea d
     guarda('poseidon-cookies', ok ? 'si' : 'no');
     W.gtag('consent', 'update', { analytics_storage: estado(ok), ad_storage: estado(ok), ad_user_data: estado(ok), ad_personalization: estado(ok) });
     evento('consent_update', { analitica: ok ? 'granted' : 'denied' });
+    if (ok) cargaClarity();
     var b = D.getElementById('cookie-aviso'); if (b) b.hidden = true;
   }
   function listo() {
