@@ -31,8 +31,9 @@
 .vida-capa{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .vida-b{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;border:1px solid rgba(160,235,255,.55);background:radial-gradient(circle at 30% 30%,rgba(190,245,255,.35),rgba(60,180,240,.06) 60%);opacity:.5;will-change:transform;animation:vida-bob var(--t) ease-in-out infinite alternate}
 @keyframes vida-bob{from{margin-left:-6px}to{margin-left:8px}}
-.vida-pez{position:absolute;left:0;top:0;width:68px;z-index:0;pointer-events:none;will-change:transform;filter:drop-shadow(0 0 10px rgba(12,204,252,.55));opacity:0;transition:opacity 1s}
+.vida-pez{position:absolute;left:0;top:0;width:72px;z-index:0;pointer-events:none;will-change:transform;filter:drop-shadow(0 0 10px rgba(12,204,252,.55));opacity:0;transition:opacity 1s}
 .vida-pez.on{opacity:.95}
+@media(min-width:768px){.vida-pez{width:96px}}
 .vida-pez img{display:block;width:100%;height:auto}
 .vida-dest{position:absolute;pointer-events:none;width:30px;height:36px;z-index:4;opacity:0;background:url(/brand/tridente.webp) center/contain no-repeat;filter:drop-shadow(0 0 8px #0cccfc)}
 .vida-dest.go{animation:vida-dest 1.5s ease-out}
@@ -155,16 +156,16 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es
 /* 3) pez en el agua de la pantalla principal */
 var hero=M.querySelector('section.seccion');if(!hero)return;
 var pez=D.createElement('div');pez.className='vida-pez';pez.setAttribute('aria-hidden','true');
-var im=new Image();im.src='/brand/vida/pez.svg';im.alt='';im.decoding='async';pez.appendChild(im);hero.insertBefore(pez,hero.firstChild);
+var im=new Image();im.src='/brand/vida/pez.webp';im.alt='';im.decoding='async';pez.appendChild(im);hero.insertBefore(pez,hero.firstChild);
 var W=0,H=0,px=-80,py=0,vx=1.2,vy=0,tx=0,ty=0,tw=0,raro=0,mx=null,my=null,tm=0,visible=true,dir=1,ang=0;
-function medida(){var r=hero.getBoundingClientRect();W=r.width;H=r.height}
+var hw=36,hh=26;function medida(){var r=hero.getBoundingClientRect();W=r.width;H=r.height;hw=pez.offsetWidth/2||36;hh=hw*0.36}
 medida();addEventListener('resize',medida);py=H*0.7;
 hero.addEventListener('mousemove',function(e){var r=hero.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;tm=performance.now()},{passive:true});
 hero.addEventListener('touchmove',function(e){var t=e.touches[0];if(!t)return;var r=hero.getBoundingClientRect();mx=t.clientX-r.left;my=t.clientY-r.top;tm=performance.now()},{passive:true});
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){visible=es[0].isIntersecting}).observe(hero);
 setTimeout(function(){pez.classList.add('on')},1800);
 function meta(now){
- if(mx!==null&&now-tm<2800){tx=mx-dir*70;ty=my+14*Math.sin(now/400);return}
+ if(mx!==null&&now-tm<2800){tx=mx-dir*(hw+36);ty=my+14*Math.sin(now/400);return}
  if(now>tw){tw=now+4000+Math.random()*3500;tx=Math.random()*W;ty=H*(0.35+Math.random()*0.55)}
 }
 function loop(now){
@@ -175,7 +176,7 @@ function loop(now){
  if(Math.abs(vx)>0.25)dir=vx>0?1:-1;
  var a=Math.atan2(vy,Math.abs(vx)+0.001)*dir;ang+=(Math.max(-0.45,Math.min(0.45,a))-ang)*0.1;
  var wob=Math.sin(now/180)*0.06;
- pez.style.transform='translate('+(px-34).toFixed(1)+'px,'+(py-20).toFixed(1)+'px) scaleX('+dir+') rotate('+((ang+wob)*57.3*dir*dir).toFixed(1)+'deg)';
+ pez.style.transform='translate('+(px-hw).toFixed(1)+'px,'+(py-hh*1.4).toFixed(1)+'px) scaleX('+dir+') rotate('+((ang+wob)*57.3*dir*dir).toFixed(1)+'deg)';
 }
 requestAnimationFrame(loop);
 })();
